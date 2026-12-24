@@ -966,6 +966,10 @@ RTCD_EXTERN void (*svt_av1_apply_window_function_to_plane)(int32_t y_size, int32
 void svt_av1_apply_window_function_to_plane_c(int32_t y_size, int32_t x_size, float *result_ptr, uint32_t result_stride, float *block, float *plane, const float *window_function);
 RTCD_EXTERN void (*svt_aom_noise_tx_filter)(int32_t block_size, float *block_ptr, const float psd);
 void svt_aom_noise_tx_filter_c(int32_t block_size, float *block_ptr, const float psd);
+RTCD_EXTERN void (*svt_aom_dither_and_quantize_lowbd)(float *result, int32_t result_stride, uint8_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
+void svt_aom_dither_and_quantize_lowbd_c(float *result, int32_t result_stride, uint8_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
+RTCD_EXTERN void (*svt_aom_dither_and_quantize_highbd)(float *result, int32_t result_stride, uint16_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
+void svt_aom_dither_and_quantize_highbd_c(float *result, int32_t result_stride, uint16_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
 #if CONFIG_ENABLE_FILM_GRAIN
 RTCD_EXTERN void (*svt_aom_flat_block_finder_extract_block)(const AomFlatBlockFinder *block_finder, const uint8_t *const data, int32_t w, int32_t h, int32_t stride, int32_t offsx, int32_t offsy, double *plane, double *block);
 void svt_aom_flat_block_finder_extract_block_c(const AomFlatBlockFinder *block_finder, const uint8_t *const data, int32_t w, int32_t h, int32_t stride, int32_t offsx, int32_t offsy, double *plane, double *block);
@@ -1512,6 +1516,23 @@ void svt_aom_apply_filtering_central_highbd_neon(struct MeContext *me_ctx, EbPic
 
 int svt_aom_satd_neon(const TranLow *coeff, int length);
 void svt_copy_mi_map_grid_neon(MbModeInfo** mi_grid_ptr, uint32_t mi_stride, uint8_t num_rows, uint8_t num_cols);
+#if CONFIG_ENABLE_FILM_GRAIN
+void svt_aom_fft4x4_float_neon(const float *input, float *temp, float *output);
+void svt_aom_fft8x8_float_neon(const float *input, float *temp, float *output);
+void svt_aom_fft16x16_float_neon(const float *input, float *temp, float *output);
+void svt_aom_fft32x32_float_neon(const float *input, float *temp, float *output);
+void svt_aom_ifft4x4_float_neon(const float *input, float *temp, float *output);
+void svt_aom_ifft8x8_float_neon(const float *input, float *temp, float *output);
+void svt_aom_ifft16x16_float_neon(const float *input, float *temp, float *output);
+void svt_aom_ifft32x32_float_neon(const float *input, float *temp, float *output);
+void svt_av1_add_block_observations_internal_neon(uint32_t n, const double val, const double recp_sqr_norm, double *buffer, double *buffer_norm, double *b, double *A);
+void svt_av1_pointwise_multiply_neon(const float *a, float *b, float *c, double *b_d, double *c_d, int32_t n);
+void svt_av1_apply_window_function_to_plane_neon(int32_t y_size, int32_t x_size, float *result_ptr, uint32_t result_stride, float *block, float *plane, const float *window_function);
+void svt_aom_noise_tx_filter_neon(int32_t block_size, float *block_ptr, const float psd);
+void svt_aom_flat_block_finder_extract_block_neon(const AomFlatBlockFinder *block_finder, const uint8_t *const data, int32_t w, int32_t h, int32_t stride, int32_t offsx, int32_t offsy, double *plane, double *block);
+void svt_aom_dither_and_quantize_lowbd_neon(float *result, int32_t result_stride, uint8_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
+void svt_aom_dither_and_quantize_highbd_neon(float *result, int32_t result_stride, uint16_t *denoised, int32_t w, int32_t h, int32_t stride, int32_t chroma_sub_w, int32_t chroma_sub_h, int32_t block_size, float block_normalization);
+#endif // CONFIG_ENABLE_FILM_GRAIN
 
 int64_t svt_aom_sse_neon(const uint8_t *src, int src_stride, const uint8_t *ref, int ref_stride, int width, int height);
 int64_t svt_aom_sse_neon_dotprod(const uint8_t *src, int src_stride, const uint8_t *ref, int ref_stride, int width, int height);

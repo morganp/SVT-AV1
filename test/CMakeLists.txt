@@ -94,6 +94,7 @@ set(multi_arch_files
     DeblockTest.cc
     DcSadTest.cc
     EncodeTxbAsmTest.cc
+    FFTTest.cc
     FilterIntraPredTest.cc
     FullDistortionPerfTest.cc
     FwdTxfm2dAsmTest.cc
@@ -129,6 +130,7 @@ set(multi_arch_files
     intrapred_dr_test.cc
     intrapred_edge_filter_test.cc
     intrapred_test.cc
+    noise_model_test.cc
     quantize_func_test.cc
     selfguided_filter_test.cc
     subtract_avg_cfl_test.cc
@@ -139,11 +141,9 @@ set(multi_arch_files
 
 if(HAVE_X86_PLATFORM)
   set(x86_arch_files
-      noise_model_test.cc
       sad_sse4_1_test.cc
       highbd_intra_prediction_tests.cc
       highbd_intra_prediction_tests.h
-      FFTTest.cc
       ForwardtransformTests.cc
       FwdTxfm1dTest.cc
       InvTxfm1dTest.cc

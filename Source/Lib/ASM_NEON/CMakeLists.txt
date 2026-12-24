@@ -39,6 +39,7 @@ target_sources(
   PUBLIC dav1d_util.S
   PUBLIC deblocking_filter_intrinsic_neon.c
   PUBLIC encodetxb_neon.c
+  PUBLIC fft_neon.c
   PUBLIC hadamard_path_neon.c
   PUBLIC highbd_ac_bias_neon.c
   PUBLIC highbd_blend_a64_mask_neon.c
@@ -63,6 +64,7 @@ target_sources(
   PUBLIC itx.S
   PUBLIC lowbd_fwd_txfm2d_neon.c
   PUBLIC mem_neon.c
+  PUBLIC noise_model_neon.c
   PUBLIC obmc_sad_neon.c
   PUBLIC obmc_variance_neon.c
   PUBLIC pack_unpack_intrin_neon.c

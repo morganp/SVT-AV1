@@ -1972,16 +1972,16 @@ static const float* get_half_cos_window(int32_t block_size) {
 }
 
 #define DITHER_AND_QUANTIZE(INT_TYPE, suffix)                                                                           \
-    static void dither_and_quantize_##suffix(float*    result,                                                          \
-                                             int32_t   result_stride,                                                   \
-                                             INT_TYPE* denoised,                                                        \
-                                             int32_t   w,                                                               \
-                                             int32_t   h,                                                               \
-                                             int32_t   stride,                                                          \
-                                             int32_t   chroma_sub_w,                                                    \
-                                             int32_t   chroma_sub_h,                                                    \
-                                             int32_t   block_size,                                                      \
-                                             float     block_normalization) {                                           \
+    void svt_aom_dither_and_quantize_##suffix##_c(float*    result,                                                     \
+                                                  int32_t   result_stride,                                              \
+                                                  INT_TYPE* denoised,                                                   \
+                                                  int32_t   w,                                                          \
+                                                  int32_t   h,                                                          \
+                                                  int32_t   stride,                                                     \
+                                                  int32_t   chroma_sub_w,                                               \
+                                                  int32_t   chroma_sub_h,                                               \
+                                                  int32_t   block_size,                                                 \
+                                                  float     block_normalization) {                                      \
         for (int32_t y = 0; y < (h >> chroma_sub_h); ++y) {                                                             \
             for (int32_t x = 0; x < (w >> chroma_sub_w); ++x) {                                                         \
                 const int32_t result_idx = (y + (block_size >> chroma_sub_h)) * result_stride + x +                     \
@@ -2115,27 +2115,27 @@ int32_t svt_aom_wiener_denoise_2d(const uint8_t* const data[3], uint8_t* denoise
             }
         }
         if (use_highbd) {
-            dither_and_quantize_highbd(result,
-                                       result_stride,
-                                       (uint16_t*)denoised[c],
-                                       w,
-                                       h,
-                                       stride[c],
-                                       chroma_sub_w,
-                                       chroma_sub_h,
-                                       block_size,
-                                       k_block_normalization);
+            svt_aom_dither_and_quantize_highbd(result,
+                                               result_stride,
+                                               (uint16_t*)denoised[c],
+                                               w,
+                                               h,
+                                               stride[c],
+                                               chroma_sub_w,
+                                               chroma_sub_h,
+                                               block_size,
+                                               k_block_normalization);
         } else {
-            dither_and_quantize_lowbd(result,
-                                      result_stride,
-                                      denoised[c],
-                                      w,
-                                      h,
-                                      stride[c],
-                                      chroma_sub_w,
-                                      chroma_sub_h,
-                                      block_size,
-                                      k_block_normalization);
+            svt_aom_dither_and_quantize_lowbd(result,
+                                              result_stride,
+                                              denoised[c],
+                                              w,
+                                              h,
+                                              stride[c],
+                                              chroma_sub_w,
+                                              chroma_sub_h,
+                                              block_size,
+                                              k_block_normalization);
         }
     }
     free(result);

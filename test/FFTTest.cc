@@ -14,8 +14,8 @@
  * @file FFTTest.cc
  *
  * @brief Unit test for FFT and iFFT 2d functions:
- * - svt_aom_fft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2}
- * - svt_aom_ifft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2}
+ * - svt_aom_fft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2, neon}
+ * - svt_aom_ifft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2, neon}
  *
  * @author Cidana-Edmond
  *
@@ -36,8 +36,8 @@ using svt_av1_test_tool::SVTRandom;
 namespace {
 /**
  * @brief Unit test for FFT and iFFT 2d functions:
- * - svt_aom_fft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2}
- * - svt_aom_ifft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2}
+ * - svt_aom_fft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2, neon}
+ * - svt_aom_ifft{2x2, 4x4, 8x8, 16x16, 32x32}_float_{c, sse2, avx2, neon}
  *
  * Test strategy:
  * 1) Verify these FFT functions by comparing with reference implementation.
@@ -179,6 +179,7 @@ TEST_P(FFT2DTest, run_fft_ifft_check) {
     run_fft_ifft_check();
 }
 
+#ifdef ARCH_X86_64
 INSTANTIATE_TEST_SUITE_P(
     FFT, FFT2DTest,
     ::testing::Values(
@@ -202,6 +203,21 @@ INSTANTIATE_TEST_SUITE_P(
                        svt_aom_ifft16x16_float_c, 16),
         FFT2DTestParam(svt_aom_fft32x32_float_avx2, svt_aom_fft32x32_float_c,
                        svt_aom_ifft32x32_float_c, 32)));
+#endif  // ARCH_X86_64
+
+#ifdef ARCH_AARCH64
+INSTANTIATE_TEST_SUITE_P(
+    FFT_NEON, FFT2DTest,
+    ::testing::Values(
+        FFT2DTestParam(svt_aom_fft4x4_float_neon, svt_aom_fft4x4_float_c,
+                       svt_aom_ifft4x4_float_neon, 4),
+        FFT2DTestParam(svt_aom_fft8x8_float_neon, svt_aom_fft8x8_float_c,
+                       svt_aom_ifft8x8_float_neon, 8),
+        FFT2DTestParam(svt_aom_fft16x16_float_neon, svt_aom_fft16x16_float_c,
+                       svt_aom_ifft16x16_float_neon, 16),
+        FFT2DTestParam(svt_aom_fft32x32_float_neon, svt_aom_fft32x32_float_c,
+                       svt_aom_ifft32x32_float_neon, 32)));
+#endif  // ARCH_AARCH64
 
 class IFFT2DTest : public ::testing::TestWithParam<IFFT2DTestParam> {
   public:
@@ -276,6 +292,7 @@ TEST_P(IFFT2DTest, run_ifft_accuracy_check) {
     run_ifft_accuracy_check();
 }
 
+#ifdef ARCH_X86_64
 INSTANTIATE_TEST_SUITE_P(
     IFFT, IFFT2DTest,
     ::testing::Values(
@@ -286,4 +303,19 @@ INSTANTIATE_TEST_SUITE_P(
                         16),
         IFFT2DTestParam(svt_aom_ifft32x32_float_avx2, svt_aom_ifft32x32_float_c,
                         32)));
+#endif  // ARCH_X86_64
+
+#ifdef ARCH_AARCH64
+INSTANTIATE_TEST_SUITE_P(
+    IFFT_NEON, IFFT2DTest,
+    ::testing::Values(
+        IFFT2DTestParam(svt_aom_ifft4x4_float_neon, svt_aom_ifft4x4_float_c,
+                        4),
+        IFFT2DTestParam(svt_aom_ifft8x8_float_neon, svt_aom_ifft8x8_float_c,
+                        8),
+        IFFT2DTestParam(svt_aom_ifft16x16_float_neon, svt_aom_ifft16x16_float_c,
+                        16),
+        IFFT2DTestParam(svt_aom_ifft32x32_float_neon, svt_aom_ifft32x32_float_c,
+                        32)));
+#endif  // ARCH_AARCH64
 }  // namespace

@@ -644,6 +644,8 @@ void svt_aom_setup_rtcd_internal(EbCpuFlags flags) {
     SET_AVX2(svt_av1_apply_window_function_to_plane, svt_av1_apply_window_function_to_plane_c, svt_av1_apply_window_function_to_plane_avx2);
     SET_AVX2(svt_aom_noise_tx_filter, svt_aom_noise_tx_filter_c, svt_aom_noise_tx_filter_avx2);
     SET_AVX2(svt_aom_flat_block_finder_extract_block, svt_aom_flat_block_finder_extract_block_c, svt_aom_flat_block_finder_extract_block_avx2);
+    SET_ONLY_C(svt_aom_dither_and_quantize_lowbd, svt_aom_dither_and_quantize_lowbd_c);
+    SET_ONLY_C(svt_aom_dither_and_quantize_highbd, svt_aom_dither_and_quantize_highbd_c);
 #endif
 #if CONFIG_ENABLE_OBMC
     SET_AVX2(svt_av1_calc_target_weighted_pred_above, svt_av1_calc_target_weighted_pred_above_c,svt_av1_calc_target_weighted_pred_above_avx2);
@@ -1030,15 +1032,15 @@ void svt_aom_setup_rtcd_internal(EbCpuFlags flags) {
 #endif
 #if CONFIG_ENABLE_FILM_GRAIN
     SET_ONLY_C(svt_aom_fft2x2_float, svt_aom_fft2x2_float_c);
-    SET_ONLY_C(svt_aom_fft4x4_float, svt_aom_fft4x4_float_c);
-    SET_ONLY_C(svt_aom_fft16x16_float, svt_aom_fft16x16_float_c);
-    SET_ONLY_C(svt_aom_fft32x32_float, svt_aom_fft32x32_float_c);
-    SET_ONLY_C(svt_aom_fft8x8_float, svt_aom_fft8x8_float_c);
-    SET_ONLY_C(svt_aom_ifft16x16_float, svt_aom_ifft16x16_float_c);
-    SET_ONLY_C(svt_aom_ifft32x32_float, svt_aom_ifft32x32_float_c);
-    SET_ONLY_C(svt_aom_ifft8x8_float, svt_aom_ifft8x8_float_c);
+    SET_NEON(svt_aom_fft4x4_float, svt_aom_fft4x4_float_c, svt_aom_fft4x4_float_neon);
+    SET_NEON(svt_aom_fft16x16_float, svt_aom_fft16x16_float_c, svt_aom_fft16x16_float_neon);
+    SET_NEON(svt_aom_fft32x32_float, svt_aom_fft32x32_float_c, svt_aom_fft32x32_float_neon);
+    SET_NEON(svt_aom_fft8x8_float, svt_aom_fft8x8_float_c, svt_aom_fft8x8_float_neon);
+    SET_NEON(svt_aom_ifft16x16_float, svt_aom_ifft16x16_float_c, svt_aom_ifft16x16_float_neon);
+    SET_NEON(svt_aom_ifft32x32_float, svt_aom_ifft32x32_float_c, svt_aom_ifft32x32_float_neon);
+    SET_NEON(svt_aom_ifft8x8_float, svt_aom_ifft8x8_float_c, svt_aom_ifft8x8_float_neon);
     SET_ONLY_C(svt_aom_ifft2x2_float, svt_aom_ifft2x2_float_c);
-    SET_ONLY_C(svt_aom_ifft4x4_float, svt_aom_ifft4x4_float_c);
+    SET_NEON(svt_aom_ifft4x4_float, svt_aom_ifft4x4_float_c, svt_aom_ifft4x4_float_neon);
 #endif // CONFIG_ENABLE_FILM_GRAIN
     SET_NEON(svt_av1_get_nz_map_contexts, svt_av1_get_nz_map_contexts_c, svt_av1_get_nz_map_contexts_neon);
     SET_NEON(svt_av1_get_nz_map_contexts_2d_rows, svt_av1_get_nz_map_contexts_2d_rows_c, svt_av1_get_nz_map_contexts_2d_rows_neon);
@@ -1099,11 +1101,13 @@ void svt_aom_setup_rtcd_internal(EbCpuFlags flags) {
 #endif
     SET_NEON(svt_copy_mi_map_grid, svt_copy_mi_map_grid_c, svt_copy_mi_map_grid_neon);
 #if CONFIG_ENABLE_FILM_GRAIN
-    SET_ONLY_C(svt_av1_add_block_observations_internal, svt_av1_add_block_observations_internal_c);
-    SET_ONLY_C(svt_av1_pointwise_multiply, svt_av1_pointwise_multiply_c);
-    SET_ONLY_C(svt_av1_apply_window_function_to_plane, svt_av1_apply_window_function_to_plane_c);
-    SET_ONLY_C(svt_aom_noise_tx_filter, svt_aom_noise_tx_filter_c);
-    SET_ONLY_C(svt_aom_flat_block_finder_extract_block, svt_aom_flat_block_finder_extract_block_c);
+    SET_NEON(svt_av1_add_block_observations_internal, svt_av1_add_block_observations_internal_c, svt_av1_add_block_observations_internal_neon);
+    SET_NEON(svt_av1_pointwise_multiply, svt_av1_pointwise_multiply_c, svt_av1_pointwise_multiply_neon);
+    SET_NEON(svt_av1_apply_window_function_to_plane, svt_av1_apply_window_function_to_plane_c, svt_av1_apply_window_function_to_plane_neon);
+    SET_NEON(svt_aom_noise_tx_filter, svt_aom_noise_tx_filter_c, svt_aom_noise_tx_filter_neon);
+    SET_NEON(svt_aom_flat_block_finder_extract_block, svt_aom_flat_block_finder_extract_block_c, svt_aom_flat_block_finder_extract_block_neon);
+    SET_NEON(svt_aom_dither_and_quantize_lowbd, svt_aom_dither_and_quantize_lowbd_c, svt_aom_dither_and_quantize_lowbd_neon);
+    SET_NEON(svt_aom_dither_and_quantize_highbd, svt_aom_dither_and_quantize_highbd_c, svt_aom_dither_and_quantize_highbd_neon);
 #endif
 #if CONFIG_ENABLE_OBMC
     SET_NEON(svt_av1_calc_target_weighted_pred_above, svt_av1_calc_target_weighted_pred_above_c, svt_av1_calc_target_weighted_pred_above_neon);
@@ -1513,6 +1517,8 @@ void svt_aom_setup_rtcd_internal(EbCpuFlags flags) {
     SET_ONLY_C(svt_av1_apply_window_function_to_plane, svt_av1_apply_window_function_to_plane_c);
     SET_ONLY_C(svt_aom_noise_tx_filter, svt_aom_noise_tx_filter_c);
     SET_ONLY_C(svt_aom_flat_block_finder_extract_block, svt_aom_flat_block_finder_extract_block_c);
+    SET_ONLY_C(svt_aom_dither_and_quantize_lowbd, svt_aom_dither_and_quantize_lowbd_c);
+    SET_ONLY_C(svt_aom_dither_and_quantize_highbd, svt_aom_dither_and_quantize_highbd_c);
 #endif
 #if CONFIG_ENABLE_OBMC
     SET_ONLY_C(svt_av1_calc_target_weighted_pred_above, svt_av1_calc_target_weighted_pred_above_c);
