@@ -473,14 +473,16 @@ EbCpuFlags svt_aom_get_cpu_flags_to_use() { return 0; }
 #define SET_NEON_NEON_DOTPROD(ptr, c, neon, neon_dotprod)       SET_FUNCTIONS_NEON(ptr, c, neon, neon_dotprod, 0, 0, 0)
 #define SET_NEON_NEON_DOTPROD_NEON_I8MM(ptr, c, neon, neon_dotprod, neon_i8mm) SET_FUNCTIONS_NEON(ptr, c, neon, neon_dotprod, neon_i8mm, 0, 0)
 #define SET_NEON_NEON_I8MM(ptr, c, neon, neon_i8mm)             SET_FUNCTIONS_NEON(ptr, c, neon, 0, neon_i8mm, 0, 0)
-#define SET_NEON_NEON_I8MM_SVE(ptr, c, neon, neon_i8mm, sve)    SET_FUNCTIONS_NEON(ptr, c, neon, 0, neon_i8mm, sve, 0)
+#define SET_NEON_NEON_DOTPROD_NEON_I8MM_SVE(ptr, c, neon, neon_dotprod, neon_i8mm, sve) SET_FUNCTIONS_NEON(ptr, c, neon, neon_dotprod, neon_i8mm, sve, 0)
 #define SET_NEON_SVE(ptr, c, neon, sve)                         SET_FUNCTIONS_NEON(ptr, c, neon, 0, 0, sve, 0)
 #define SET_NEON_SVE2(ptr, c, neon, sve2)                       SET_FUNCTIONS_NEON(ptr, c, neon, 0, 0, 0, sve2)
-// MOBILE size lever: warp and filter intra keep their NEON kernels in the i8mm tier (~9 KB smaller); RTC runs neither
-// tool. Other builds keep the full registration.
+// MOBILE size lever: warp and filter intra keep their NEON kernels in the dotprod and i8mm tiers (~9 KB smaller); RTC
+// runs neither tool. Other builds keep the full registration.
 #if MOBILE_BUILD
+#define MOBILE_NO_DOTPROD(neon_dotprod) 0
 #define MOBILE_NO_I8MM(neon_i8mm) 0
 #else
+#define MOBILE_NO_DOTPROD(neon_dotprod) neon_dotprod
 #define MOBILE_NO_I8MM(neon_i8mm) neon_i8mm
 #endif
 // MOBILE size lever: the compound jnt_convolve kernels serve only VOD (RTC and AVIF never run them); NEON-only
@@ -1516,7 +1518,7 @@ void svt_aom_setup_common_rtcd_internal(EbCpuFlags flags) {
     SET_NEON_SVE(svt_av1_highbd_warp_affine, svt_av1_highbd_warp_affine_c, svt_av1_highbd_warp_affine_neon, svt_av1_highbd_warp_affine_sve);
 #endif
 #if CONFIG_ENABLE_WARP
-    SET_NEON_NEON_I8MM_SVE(svt_av1_warp_affine, svt_av1_warp_affine_c, svt_av1_warp_affine_neon, MOBILE_NO_I8MM(svt_av1_warp_affine_neon_i8mm), svt_av1_warp_affine_sve);
+    SET_NEON_NEON_DOTPROD_NEON_I8MM_SVE(svt_av1_warp_affine, svt_av1_warp_affine_c, svt_av1_warp_affine_neon, MOBILE_NO_DOTPROD(svt_av1_warp_affine_neon_dotprod), MOBILE_NO_I8MM(svt_av1_warp_affine_neon_i8mm), svt_av1_warp_affine_sve);
 #endif
 
 #if CONFIG_ENABLE_HIGH_BIT_DEPTH
